@@ -124,6 +124,7 @@ let
       shared = {
         inherit secretsDir nixDaemonVsockPort;
         inherit (cfg) extraDirs;
+        inherit (config.boot) kernelPackages;
       };
     };
   };

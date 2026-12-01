@@ -67,6 +67,9 @@ in
 
   system.stateVersion = "26.05";
 
+  # Same kernel as the host (slimbook: linuxPackages_latest).
+  boot.kernelPackages = shared.kernelPackages;
+
   microvm = {
     hypervisor = "cloud-hypervisor";
     # vcpu, mem and the vsock CID (for systemd-notify readiness towards the
