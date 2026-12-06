@@ -14,6 +14,13 @@ Technical debt:
       lack the newer default plugins (maven-resources-plugin 3.5.0), so the offline build fails.
       Restore once autofirma-nix regenerates its FODs for maven 3.10.
 
+- [ ] unpin autofirma-nix from rev 804ae075 back to `develop` (`flake.nix`, pinned 2026-12-06)
+      develop 6054aa38 (#1270, 2026-12-02) regenerated fixed-output-derivations.lock for
+      maven 3.10, but its jmulticard hash (sha256-bqwG…) doesn't reproduce: building the
+      upstream flake unmodified gives sha256-aQVT… (maven 3.10.2). With maven 3.9.16 it gives
+      sha256-ZiY0…, the hash 804ae075 expects. When unpinning, also do the follows item above.
+      Check: `nix build github:nix-community/autofirma-nix/develop#autofirma --no-link`.
+
 - [ ] remove ghostty systemd unit override (`systemd.user.services."app-com.mitchellh.ghostty"`
       in `modules/roles/desktop/development.nix`, added 2026-10-21)
       Workaround for https://github.com/ghostty-org/ghostty/issues/14398 (systemd 262

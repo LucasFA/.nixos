@@ -23,7 +23,10 @@
     };
     autofirma-nix = {
       # url = "github:nix-community/autofirma-nix/release-24.11";
-      url = "github:nix-community/autofirma-nix/develop";
+      # Pinned: develop 6054aa38 (2026-12-02) ships a jmulticard FOD hash that doesn't
+      # reproduce. Tracked in TODO.md.
+      # url = "github:nix-community/autofirma-nix/develop";
+      url = "github:nix-community/autofirma-nix/804ae07576ef8704fd905eb70941e2d13dbc7504";
       # url = "github:LucasFA/autofirma-nix";
       # Not following nixpkgs: its maven dependency FODs were made with maven 3.9 and fail
       # offline under nixpkgs' maven 3.10 (missing maven-resources-plugin 3.5.0). Tracked in TODO.md.
