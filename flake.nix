@@ -22,17 +22,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     autofirma-nix = {
-      # url = "github:nix-community/autofirma-nix/release-24.11";
-      # Pinned: develop 6054aa38 (2026-12-02) ships a jmulticard FOD hash that doesn't
-      # reproduce. Tracked in TODO.md.
-      # url = "github:nix-community/autofirma-nix/develop";
-      url = "github:nix-community/autofirma-nix/804ae07576ef8704fd905eb70941e2d13dbc7504";
+      # main is the supported branch (develop is upstream's integration branch).
+      url = "github:nix-community/autofirma-nix";
       # url = "github:LucasFA/autofirma-nix";
-      # Not following nixpkgs: its maven dependency FODs were made with maven 3.9 and fail
-      # offline under nixpkgs' maven 3.10 (missing maven-resources-plugin 3.5.0). Tracked in TODO.md.
-      # Pinned to the last nixos-unstable with maven 3.9.16.
-      # inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nixpkgs.url = "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1097682.02c087f3fe67/nixexprs.tar.zst";
+      # Its Maven FOD hashes are only valid for the Maven of its own pinned nixpkgs. If
+      # nixpkgs' Maven diverges and the build hits a hash mismatch, supply our own hashes
+      # via autofirma-nix.lib.mkAutofirma, see
+      # https://nix-community.github.io/autofirma-nix/own_nixpkgs_maven.html
+      inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.nix-unit.inputs.nixpkgs.follows = "nixpkgs";
     };
