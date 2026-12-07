@@ -166,6 +166,10 @@ let
   # Pinned by ssh for every VM, see the ssh host key service below.
   knownHostsFile = name: "${stateDir}/${name}/known_hosts";
 
+  # The guest's sshd host keys (types from ../core/hardening.nix), generated
+  # on the host into sshHostKeyDir, which the guest mounts at their dirname.
+  guestHostKeys = guest.config.services.openssh.hostKeys;
+
   # `vm`: start a free VM with the current directory as its workspace (or
   # reuse the one that has it) and run claude in it. No sudo, see the polkit
   # rule.
@@ -567,12 +571,17 @@ in
                 ln -sfnT -- empty "extra$j"
               done
 
-              key=${vm.sshHostKeyDir}/ssh_host_ed25519_key
-              if [ ! -e "$key" ]; then
-                install -d -m 0700 ${vm.sshHostKeyDir}
-                ${lib.getExe' pkgs.openssh "ssh-keygen"} -q -t ed25519 -N "" -C ${name} -f "$key"
-              fi
-              read -r type pub _ < "$key.pub"
+              install -d -m 0700 ${vm.sshHostKeyDir}
+              ${lib.concatMapStrings (k: ''
+                key=${vm.sshHostKeyDir}/${baseNameOf k.path}
+                if [ ! -e "$key" ]; then
+                  ${lib.getExe' pkgs.openssh "ssh-keygen"} -q -t ${k.type} ${
+                    lib.optionalString (k ? bits) "-b ${toString k.bits}"
+                  } -N "" -C ${name} -f "$key"
+                fi
+              '') guestHostKeys}
+              # Pin only the guest's first (preferred) host key.
+              read -r type pub _ < ${vm.sshHostKeyDir}/${baseNameOf (lib.head guestHostKeys).path}.pub
               echo "${name},${vm.ip} $type $pub" > ${knownHostsFile name}
             '';
           }

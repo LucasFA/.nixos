@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   inputs,
@@ -62,6 +63,8 @@ in
 {
   imports = [
     ../core/base.nix
+    # ssh/sshd algorithms and host key types; hostKeys are re-pointed below.
+    ../core/hardening.nix
     inputs.home-manager.nixosModules.home-manager
   ];
 
@@ -243,12 +246,11 @@ in
 
   services.openssh = {
     enable = true;
-    hostKeys = [
-      {
-        path = "/etc/ssh/host-keys/ssh_host_ed25519_key";
-        type = "ed25519";
-      }
-    ];
+    # hardening.nix's host keys, but in the read-only share: generated on the
+    # host by microvm-prepare-<name>, which pins the first one.
+    hostKeys = map (
+      k: k // { path = "/etc/ssh/host-keys/${baseNameOf k.path}"; }
+    ) config.lfa.hardening.sshHostKeys;
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
