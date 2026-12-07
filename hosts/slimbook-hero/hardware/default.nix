@@ -24,6 +24,11 @@
     # defaults:
     # "zswap.compressor=zstd"
     # "zswap.max_pool_percent=20" # maximum percentage of RAM that zswap is allowed to use
+
+    # Acer mouse (SINOWEALTH 258a:1007): often times out reading its config
+    # (-110), retries + port power cycle take 5-11 s+ or fail outright.
+    # n = USB_QUIRK_DELAY_CTRL_MSG: reliable, ~1.8 s to input (g: ~2.4 s)
+    "usbcore.quirks=258a:1007:n"
   ];
 
   hardware.intelgpu.vaapiDriver = "intel-media-driver";
