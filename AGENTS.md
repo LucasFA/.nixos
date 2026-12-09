@@ -41,6 +41,7 @@ Managed with **agenix**. To add one:
 See `secrets/README.md` for the full pattern.
 
 ## Things an agent would miss
+- The `server-*` machines are **usually powered off** (and currently are). Their configs can still be evaluated/built locally, but anything that needs a running server (`switch`, `systemctl`, ssh, restic clients against them) has to wait; record it in `TODO.md` ("once a server is up again") rather than treating it as blocked work.
 - There is **no live host** in `nixosConfigurations` — the commented `live` block in `flake.nix:198-208` is the only reference; don't try to build `.#live`.
 - `homeConfigurations` is empty; home-manager is always wired through `nixosSystem`.
 - No tests, no test runner, no pre-commit hooks. Verification = `nix flake check` (formatting) + `nixos-rebuild` (build).
