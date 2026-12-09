@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 # Also imported by the microVM guests (modules/microvm/guest.nix).
@@ -82,11 +81,9 @@ in
       hostKeys = lib.mkDefault config.lfa.hardening.sshHostKeys;
     };
 
-    # eMudhra intermediate CA key compromise (2026-10-20): https://emudhra.we-have-a-problem.com/
-    # Remove once nixpkgs' cacert drops/blocks the affected intermediates (tracked in TODO.md).
-    # cacert >= 3.131.1 already dropped emSign, and its build fails on blacklist entries it doesn't contain.
-    security.pki.caCertificateBlacklist =
-      lib.optional (lib.versionOlder pkgs.cacert.version "3.131.1") "emSign ECC Root CA - G3"
-      ++ [ "Comodo AAA Services root" ];
+    # NSS already dropped this 2004 root's server-auth trust; this removes the S/MIME
+    # (emailProtection) trust it still has. The cacert build fails on blacklist entries
+    # it doesn't contain: delete this once the root leaves NSS (it expires 2028-12-31).
+    security.pki.caCertificateBlacklist = [ "Comodo AAA Services root" ];
   };
 }
