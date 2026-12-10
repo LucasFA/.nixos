@@ -59,6 +59,10 @@ in
         "/home/*/.mozilla/firefox/*/storage"
 
         "/var/lib/libvirt/images"
+
+        # gvfs FUSE mounts: unreadable by the backup user, make restic exit 3
+        "/root/.gvfs"
+        "/home/*/.gvfs"
       ]
       ++ [
         # Programming languages
