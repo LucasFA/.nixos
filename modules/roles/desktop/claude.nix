@@ -84,6 +84,9 @@ in
     # .claude/settings*.json cannot turn these off.
     environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
       inherit claudeMd;
+      # No session-quality survey, no saved /feedback drafts.
+      feedbackSurveyRate = 0;
+      feedbackDrafts = "off";
       sandbox = {
         enabled = true;
         failIfUnavailable = true;

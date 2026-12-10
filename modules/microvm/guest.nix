@@ -303,6 +303,9 @@ in
   # the VM itself is the sandbox, so no bubblewrap and no permission prompts.
   environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
     inherit claudeMd;
+    # No session-quality survey, no saved /feedback drafts.
+    feedbackSurveyRate = 0;
+    feedbackDrafts = "off";
     sandbox.enabled = false;
     permissions.defaultMode = "bypassPermissions";
     skipDangerousModePermissionPrompt = true;
