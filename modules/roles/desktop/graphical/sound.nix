@@ -23,6 +23,14 @@ in
           }
         ];
       };
+      # After suspend/resume, BT headphones (MDR-1000X) stopped following the
+      # system volume: AVRCP absolute volume isn't re-established on reconnect,
+      # so volume changes went to a dead hardware control. Use software volume.
+      wireplumber.extraConfig."51-bluez-no-hw-volume" = {
+        "monitor.bluez.properties" = {
+          "bluez5.enable-hw-volume" = false;
+        };
+      };
       # If you want to use JACK applications, uncomment this
       #jack.enable = true;
 
