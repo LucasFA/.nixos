@@ -18,6 +18,8 @@
   ];
 
   boot.kernelParams = [
+    "quiet" # for plymouth, see BOOT below
+
     "zswap.enabled=1"
     "zswap.shrinker_enabled=1" # whether to shrink the pool proactively on high memory pressure
 
@@ -60,6 +62,13 @@
   };
 
   boot.kernel.sysctl."kernel.sysrq" = 1;
+
+  # Graphical boot splash (default theme "bgrt": firmware logo + spinner);
+  # also shows the LUKS passphrase prompt if TPM2 unlock fails.
+  # Press Esc during boot to see the log.
+  boot.plymouth.enable = true;
+  # Keep kernel/initrd messages from drawing over the splash
+  boot.consoleLogLevel = 3;
 
   ######################## NVIDIA ########################
 
