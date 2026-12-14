@@ -10,7 +10,7 @@ in
 {
   imports = [
     ./fix-vid-properties.nix
-    ./gdm-plymouth.nix
+    ./dm-plymouth.nix
     ./keyring.nix
   ];
 
