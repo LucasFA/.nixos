@@ -63,10 +63,15 @@
 
   boot.kernel.sysctl."kernel.sysrq" = 1;
 
-  # Graphical boot splash (default theme "bgrt": firmware logo + spinner);
-  # also shows the LUKS passphrase prompt if TPM2 unlock fails.
-  # Press Esc during boot to see the log.
-  boot.plymouth.enable = true;
+  # Graphical boot splash; also shows the LUKS passphrase prompt if TPM2
+  # unlock fails. Press Esc during boot to see the log.
+  boot.plymouth = {
+    enable = true;
+    theme = "infinite_seal";
+    themePackages = [
+      (pkgs.adi1090x-plymouth-themes.override { selected_themes = [ "infinite_seal" ]; })
+    ];
+  };
   # Keep kernel/initrd messages from drawing over the splash
   boot.consoleLogLevel = 3;
 
