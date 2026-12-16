@@ -59,8 +59,6 @@
       zip
       unzip
       vifm
-      # management
-      gh
     ];
 
     # XDG Base Directory specification environment variables

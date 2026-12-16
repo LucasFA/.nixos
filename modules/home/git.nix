@@ -48,6 +48,13 @@ in
     settings.stripLeadingSymbols = false;
     enableGitIntegration = true;
   };
+  programs.gh = {
+    enable = true;
+    # Registers `gh auth git-credential` as git's credential helper for
+    # https://github.com and https://gist.github.com (log in with `gh auth login`).
+    gitCredentialHelper.enable = true;
+    settings.git_protocol = "https";
+  };
   programs.git = {
     enable = true;
     signing = {
@@ -85,12 +92,14 @@ in
       rebase.missingCommitsCheck = "error";
       help.autocorrect = "prompt";
       branch.sort = "committerdate";
-      "url \"ssh://git@github.com:\"" = {
-        insteadOf = "https://github.com";
-        # insteadOf = "gh:";
-      };
-      "url \"git@github.com:\"" = {
-        insteadOf = "gh:";
+      # GitHub auth goes through `gh` (see programs.gh above) over HTTPS;
+      # rewrite SSH-style remotes so existing clones keep working.
+      "url \"https://github.com/\"" = {
+        insteadOf = [
+          "git@github.com:"
+          "ssh://git@github.com/"
+          "gh:"
+        ];
       };
 
       "credential \"https://git.overleaf.com\"" = {
