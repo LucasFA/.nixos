@@ -1,0 +1,5 @@
+# agenix ciphertext: never merge or convert line endings. Diffs go through
+# the "age" textconv in modules/home/git.nix (plaintext if a key decrypts
+# it, else a summary); without that config, small files have no NUL byte
+# and git would diff them as (non-UTF-8) text.
+*.age -text -merge diff=age

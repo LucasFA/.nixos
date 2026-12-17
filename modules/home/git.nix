@@ -2,12 +2,18 @@
   self,
   config,
   pkgs,
+  lib,
   ...
 }:
 let
   gitAliases = {
     ul = "!git add flake.lock && git commit -m 'update lockfile' && git push";
     sync = "!git pull --rebase && git push";
+    # Like diff/show/log, with agenix secrets decrypted (see ageTextconv).
+    # `!` aliases run at the top level; GIT_PREFIX restores the cwd.
+    sdiff = "!f() { cd \"\${GIT_PREFIX:-.}\" && GIT_AGE_DECRYPT=1 git diff \"$@\"; }; f";
+    sshow = "!f() { cd \"\${GIT_PREFIX:-.}\" && GIT_AGE_DECRYPT=1 git show \"$@\"; }; f";
+    slog = "!f() { cd \"\${GIT_PREFIX:-.}\" && GIT_AGE_DECRYPT=1 git log \"$@\"; }; f";
     ovp = "!git commit --all -m 'Edited in local machine' && git push";
     ovs = "!git commit --all --allow-empty-message -m '' && git sync";
     lg = "lg1";
@@ -18,6 +24,38 @@ let
     lg1-specific = "log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)'";
     lg2-specific = "log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(auto)%d%C(reset)%n''          %C(white)%s%C(reset) %C(dim white)- %an%C(reset)'";
     lg3-specific = "log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset) %C(bold cyan)(committed: %cD)%C(reset) %C(auto)%d%C(reset)%n''          %C(white)%s%C(reset)%n''          %C(dim white)- %an <%ae> %C(reset) %C(dim white)(committer: %cn <%ce>)%C(reset)'";
+  };
+  # textconv for agenix secrets (diff=age in .gitattributes). By default
+  # `git diff`, `git show` and `git log -p` show age-inspect's summary
+  # (recipient types, post-quantum or not), so tools that run git (coding
+  # agents, editors) never get plaintext. With GIT_AGE_DECRYPT=1 (the
+  # sdiff/sshow/slog aliases) they show the plaintext when one of these keys
+  # decrypts the file.
+  # Don't set diff.age.cachetextconv: it would store plaintext in git notes.
+  ageTextconv = pkgs.writeShellApplication {
+    name = "git-age-textconv";
+    runtimeInputs = [
+      pkgs.age
+      pkgs.coreutils
+      pkgs.gnused
+    ];
+    text = ''
+      ids=()
+      if [ "''${GIT_AGE_DECRYPT-}" = 1 ]; then
+        for key in "$HOME/.config/age/keys.txt" "$HOME/.ssh/id_ed25519"; do
+          if [ -r "$key" ]; then ids+=(-i "$key"); fi
+        done
+      fi
+      if [ ''${#ids[@]} -gt 0 ] && age -d "''${ids[@]}" -- "$1" 2>/dev/null; then
+        exit 0
+      fi
+      # From stdin: the path is a temporary file whose name changes every run.
+      age-inspect <"$1" | sed -e '/^Tip: /d' -e 's/^<stdin> is an/An/'
+      # Changes on every re-encryption, so a changed secret always shows up as
+      # a change, even when the summary is the same.
+      read -r hash _ < <(sha256sum -- "$1")
+      echo "Ciphertext SHA-256: $hash"
+    '';
   };
   toBeIgnored = [
     ".direnv"
@@ -88,6 +126,7 @@ in
         colormoved = "default";
         colormovedws = "allow-indentation-change";
       };
+      "diff \"age\"".textconv = lib.getExe ageTextconv;
       merge.conflictstyle = "zdiff3";
       rebase.missingCommitsCheck = "error";
       help.autocorrect = "prompt";
