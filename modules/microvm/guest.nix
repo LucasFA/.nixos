@@ -31,6 +31,27 @@ let
     exec ${lib.getExe pkgs.claude-code} "$@"
   '';
 
+  # gh with the host's fine-grained token (secrets/gh-token.age, if there is
+  # one), read at each run. Set only for gh, not exported by the shell, for
+  # the same reason as above. gh's git credential helper is off (see
+  # home-manager below), so git itself still has no credentials.
+  gh = pkgs.symlinkJoin {
+    name = "gh-vm-token";
+    # The first path wins: this bin/gh over gh's own; the rest (completions,
+    # man pages) is gh's.
+    paths = [
+      (pkgs.writeShellScriptBin "gh" ''
+        if [ -z "''${GH_TOKEN-}" ] && [ -s ${hostSecrets}/gh-token ]; then
+          GH_TOKEN=$(< ${hostSecrets}/gh-token)
+          export GH_TOKEN
+        fi
+        exec ${lib.getExe pkgs.gh} "$@"
+      '')
+      pkgs.gh
+    ];
+    meta.mainProgram = "gh";
+  };
+
   claudeMd = ''
     # This machine: an isolated NixOS microVM
 
@@ -40,7 +61,9 @@ let
     user added with `vm --with`: those are listed in ${meta}/extras
     ("rw PATH" or "ro PATH" per line) and mounted at the same paths. There
     are no git credentials; the user pushes from
-    the host. You have internet access, but no access to the LAN, the
+    the host. `gh` may have a read-only GitHub token (`gh auth status`
+    tells): use it to read PRs and issues (`gh pr view`, `gh pr diff`),
+    not to push or post. You have internet access, but no access to the LAN, the
     tailnet or the host. There is no sudo.
 
     `pip install`, `npm install -g`, `apt` and similar installers do not
@@ -283,7 +306,14 @@ in
       inherit self;
       hostRole = "microvm";
     };
-    users.lucasfa = ./home.nix;
+    users.lucasfa = {
+      imports = [ ./home.nix ];
+      programs.gh = {
+        package = gh;
+        # Pushing is for the host: git must not get the token through gh.
+        gitCredentialHelper.enable = lib.mkForce false;
+      };
+    };
   };
 
   # A plain `ssh <vm>` starts in the workspace (`vm` cds on its own).

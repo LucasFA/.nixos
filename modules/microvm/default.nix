@@ -32,6 +32,7 @@ let
   # Secrets for the VMs, shared read-only into all of them. Kept apart from
   # /run/agenix so no other host secret is reachable through the share.
   secretsDir = "/run/microvm-secrets";
+  ghTokenFile = self.outPath + "/secrets/gh-token.age";
 
   # Where `vm` asks for a VM's workspace (<name>.request, written by the
   # user). Not shared into any VM, so a VM can't pick its next workspace.
@@ -257,6 +258,16 @@ in
       age.secrets.claude-oauth-token = {
         file = self.outPath + "/secrets/claude-oauth-token.age";
         path = "${secretsDir}/claude-oauth-token";
+        symlink = false;
+        owner = user.name;
+        mode = "0400";
+      };
+      # Fine-grained GitHub token for `gh` in the VMs (reading PRs), see the gh
+      # wrapper in ./guest.nix. Optional: without secrets/gh-token.age the VMs
+      # just have no GitHub access.
+      age.secrets.gh-token = lib.mkIf (builtins.pathExists ghTokenFile) {
+        file = ghTokenFile;
+        path = "${secretsDir}/gh-token";
         symlink = false;
         owner = user.name;
         mode = "0400";
