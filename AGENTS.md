@@ -40,6 +40,14 @@ Managed with **agenix**. To add one:
 3. Reference it via `age.secrets.<name>.file = ./secrets/<name>.age;`
 See `secrets/README.md` for the full pattern.
 
+Recipients are moving to post-quantum age keys (public halves in
+`secrets/keys/<host>.pub`; on slimbook the private key is
+`~/.config/age/keys.txt`); a file can't mix them with SSH recipients, so
+server-shared secrets are still SSH-encrypted until the servers get keys (see
+`TODO.md`). `agenix` is wrapped (`modules/core/agenix`) to pass both kinds of
+key with `-i`. `git diff`/`show` print only a summary of `.age` files (see
+`ageTextconv` in `modules/home/git.nix`); `git sdiff`/`sshow`/`slog` decrypt.
+
 ## Things an agent would miss
 - The `server-*` machines are **usually powered off** (and currently are). Their configs can still be evaluated/built locally, but anything that needs a running server (`switch`, `systemctl`, ssh, restic clients against them) has to wait; record it in `TODO.md` ("once a server is up again") rather than treating it as blocked work.
 - There is **no live host** in `nixosConfigurations` — the commented `live` block in `flake.nix:198-208` is the only reference; don't try to build `.#live`.
