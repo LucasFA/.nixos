@@ -31,7 +31,6 @@ A NixOS + home-manager **flake** that configures four hosts: `slimbook` (desktop
 - `result` symlink at repo root is gitignored (build artifact).
 - Slimbook-only: `qc71_laptop` kernel module, NVIDIA prime, `ddcutil` for HDMI, LUKS+TPM2, lanzaboote (secure boot).
 - `server-hp-omen` has `users.allowNoPasswordLogin = true` — comment warns this **requires** tailscale to avoid lockout.
-- Garnix CI badge in `README.md`; `garnix.io` substituter is **commented out** in `modules/core/default.nix:123-130`.
 
 ## Secrets
 Managed with **agenix**. To add one:
