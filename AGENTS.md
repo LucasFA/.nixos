@@ -5,7 +5,7 @@ A NixOS + home-manager **flake** that configures four hosts: `slimbook` (desktop
 
 ## Build / verify commands
 - `nix fmt` — format everything (treefmt, uses `nixfmt` + `shellcheck`; config in `modules/treefmt/default.nix`)
-- `nix flake check` — runs the formatting check only (no host evaluations)
+- `nix flake check` — formatting check, plus evaluating every `nixosConfigurations` host
 - `sudo nixos-rebuild switch --flake .#<host>` — apply config for a host (e.g. `.#slimbook`, `.#server-nuc1`)
 - `nixos-rebuild build --flake . && nvd diff /run/current-system result` — alias `nixos-rbb` (see `modules/core/default.nix:43`)
 
@@ -39,11 +39,13 @@ Managed with **agenix**. To add one:
 3. Reference it via `age.secrets.<name>.file = ./secrets/<name>.age;`
 See `secrets/README.md` for the full pattern.
 
-Recipients are moving to post-quantum age keys (public halves in
-`secrets/keys/<host>.pub`; on slimbook the private key is
-`~/.config/age/keys.txt`); a file can't mix them with SSH recipients, so
-server-shared secrets are still SSH-encrypted until the servers get keys (see
-`TODO.md`). `agenix` is wrapped (`modules/core/agenix`) to pass both kinds of
+Recipients are post-quantum age keys only (public halves in
+`secrets/keys/<host>.pub`, picked up by the rules when present; on slimbook
+the private key is `~/.config/age/keys.txt`, on servers
+`/var/lib/agenix/host.key`). A host that can't decrypt one of its secrets
+gets an eval warning, and switching to it fails in the `agenix-decrypt`
+pre-switch check (`modules/core/agenix`): expected for servers without a key
+yet (see `TODO.md`). `agenix` is wrapped (`modules/core/agenix`) to pass both kinds of
 key with `-i`. `git diff`/`show` print only a summary of `.age` files (see
 `ageTextconv` in `modules/home/git.nix`); `git sdiff`/`sshow`/`slog` decrypt.
 
@@ -51,6 +53,6 @@ key with `-i`. `git diff`/`show` print only a summary of `.age` files (see
 - The `server-*` machines are **usually powered off** (and currently are). Their configs can still be evaluated/built locally, but anything that needs a running server (`switch`, `systemctl`, ssh, restic clients against them) has to wait; record it in `TODO.md` ("once a server is up again") rather than treating it as blocked work.
 - There is **no live host** in `nixosConfigurations` — the commented `live` block in `flake.nix:198-208` is the only reference; don't try to build `.#live`.
 - `homeConfigurations` is empty; home-manager is always wired through `nixosSystem`.
-- No tests, no test runner, no pre-commit hooks. Verification = `nix flake check` (formatting) + `nixos-rebuild` (build).
+- No tests, no test runner, no pre-commit hooks. Verification = `nix flake check` (formatting + host evaluation) + `nixos-rebuild` (build).
 - The repo has no `[host]/result` flake outputs beyond nixos configs, formatter, and the formatting check.
 - `.github/workflows/update.yml` only updates `flake.lock` (manual trigger only; schedule is commented out).
