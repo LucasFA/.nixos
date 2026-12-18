@@ -45,7 +45,7 @@
     programs.command-not-found.enable = false;
     programs.nh = {
       enable = true;
-      clean.enable = lib.mkDefault false;
+      clean.enable = lib.mkDefault true;
       clean.dates = lib.mkDefault "monthly";
       clean.extraArgs = lib.mkDefault "--keep-since 7d --keep 10";
       flake = lib.mkDefault "/home/lucasfa/.nixos";
@@ -63,7 +63,7 @@
       };
 
       gc = {
-        automatic = true;
+        automatic = false;
         dates = "*-*-01 20:00:00";
         persistent = true;
         randomizedDelaySec = "30min";
