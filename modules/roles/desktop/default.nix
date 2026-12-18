@@ -15,6 +15,7 @@ in
     ./gaming.nix
     ./personal.nix
     ./laptop.nix
+    ./torrent.nix
   ];
 
   options.lfa.roles.desktop.enable =

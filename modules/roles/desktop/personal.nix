@@ -114,14 +114,6 @@ in
       obsidian
       jellyfin-desktop
       unrar
-      qbittorrent
-    ];
-    networking.firewall.allowedUDPPorts = [
-      6882
-      6771
-    ];
-    networking.firewall.allowedTCPPorts = [
-      6882
     ];
   };
 }
