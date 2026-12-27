@@ -80,6 +80,27 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
+    # Newer claude-code than nixpkgs has, without bumping nixpkgs (a nixpkgs
+    # bump is a multi-GiB download). Only the version manifest changes; the
+    # package is nixpkgs' own. Refresh with
+    #   curl -fsSL https://downloads.claude.ai/claude-code-releases/$(curl -fsSL https://downloads.claude.ai/claude-code-releases/latest)/manifest.zst.json -o modules/roles/desktop/claude-code-manifest.json
+    # Ignored once nixpkgs catches up, so it never downgrades.
+    nixpkgs.overlays = [
+      (
+        final: prev:
+        let
+          manifest = lib.importJSON ./claude-code-manifest.json;
+        in
+        {
+          claude-code =
+            if lib.versionOlder prev.claude-code.version manifest.version then
+              prev.claude-code.override { inherit manifest; }
+            else
+              prev.claude-code;
+        }
+      )
+    ];
+
     # Root-owned, highest-precedence claude-code settings: a project's
     # .claude/settings*.json cannot turn these off.
     environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
