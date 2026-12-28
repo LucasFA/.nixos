@@ -132,6 +132,7 @@
     device = "/mnt/data/games";
     options = [
       "bind"
+      "nofail"
       "noatime"
     ];
   };
