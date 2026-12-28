@@ -121,16 +121,27 @@ in
         pruneOpts = pruneOpts;
         runCheck = true;
         # Backblaze B2 pricing: 1G daily free egress + 300% of average monthly storage free egress # (IDK which it is...)
-        checkOpts = [ ];
+        # By default `restic check` ignores the local cache and downloads all of
+        # the repository's metadata again. Fine for the monthly check below, too
+        # much for one after every backup.
+        checkOpts = [ "--with-cache" ];
         timerConfig = defaultTimer;
         extraBackupArgs = defaultExtraBackupArgs;
       };
 
+      # Only checks the repository `job` backs up to: no paths, so no second
+      # backup, and no pruneOpts, so no second `forget --prune`.
+      # Apply it last: overriding `paths` afterwards would bring the backup back.
       mkMonthlyCheckJob =
         job: percent:
         job
         // {
+          paths = [ ];
+          pruneOpts = [ ];
+          # The module only unlocks (removes stale locks) before pruning.
+          backupPrepareCommand = "${lib.getExe job.package} unlock";
           timerConfig = monthlyTimer;
+          # Without --with-cache: this one is meant to read from the repository.
           checkOpts = [ ("--read-data-subset " + percent) ];
         };
 
@@ -185,14 +196,14 @@ in
         lib.mkMerge [
           (lib.mkIf cfg.personalLaptop.enable {
             backblaze = backblazeBackupJob // laptopOverrides;
-            backblaze-check = mkMonthlyCheckJob backblazeBackupJob "10%" // laptopOverrides;
+            backblaze-check = mkMonthlyCheckJob (backblazeBackupJob // laptopOverrides) "10%";
             nuc1 = (nuc1BackupJob "slimbook-laptop") // laptopOverrides;
-            nuc1-check = mkMonthlyCheckJob (nuc1BackupJob "slimbook-laptop") "50%" // laptopOverrides;
+            nuc1-check = mkMonthlyCheckJob (nuc1BackupJob "slimbook-laptop" // laptopOverrides) "50%";
           })
           (lib.mkIf cfg.immich.enable {
             backblaze-immich = backblazeBackupJob // serverOverrides;
             nuc1-immich = (nuc1BackupJob "immich") // serverOverrides;
-            nuc1-immich-check = mkMonthlyCheckJob (nuc1BackupJob "immich") "10%" // serverOverrides;
+            nuc1-immich-check = mkMonthlyCheckJob (nuc1BackupJob "immich" // serverOverrides) "10%";
           })
         ];
 
