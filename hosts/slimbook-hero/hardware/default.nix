@@ -132,6 +132,9 @@
     device = "/mnt/data/games";
     options = [
       "bind"
+      # Like /mnt/data, which it needs: otherwise a missing data disk still
+      # drops boot into emergency mode, through this mount.
+      "nofail"
       "noatime"
     ];
   };
