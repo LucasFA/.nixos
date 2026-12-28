@@ -111,8 +111,12 @@ in
         "--cleanup-cache"
       ];
       backupJobTemplate = {
+        # Pruning and checking need the repository to themselves, and by default
+        # restic fails at once if it is locked. Jobs do overlap: the B2 repo is
+        # shared by slimbook and nuc1, and the monthly checks start around the
+        # time the daily backups run. Wait for the other one to finish instead.
         package = pkgs.writeShellScriptBin "restic" ''
-          exec /run/wrappers/bin/restic "$@"
+          exec /run/wrappers/bin/restic --retry-lock 1h "$@"
         '';
         paths = backupPaths;
         user = "lucasfa";
