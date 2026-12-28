@@ -37,6 +37,9 @@
       "tpm2-device=auto"
       "tpm2-measure-pcr=yes"
     ];
+    # Let the weekly fstrim reach the SSD. The cost: someone with the disk can
+    # tell which blocks are unused (not what's in the others).
+    allowDiscards = true;
   };
 
   fileSystems."/boot/efi" = {
