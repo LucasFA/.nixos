@@ -137,6 +137,13 @@ in
               # Enforced by virtiofsd on the host, so even root in the VM can't
               # remount it writable and tamper with the host's store.
               readOnly = true;
+              # Store files never change, so let the guest keep them (and their
+              # metadata) cached; with "auto" every open drops a file's cached
+              # pages and reads it from the host again. New paths still show up
+              # at once (misses aren't cached), and so do paths the host deletes:
+              # virtiofsd refers to files by handle, which then fails and makes
+              # the guest look the path up again.
+              cache = "always";
             }
             {
               tag = "workspace";
