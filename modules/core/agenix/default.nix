@@ -92,7 +92,10 @@ in
       if [ -r "$id" ]; then ids+=(-i "$id"); fi
     done
     failed=()
-    for file in ${lib.escapeShellArgs secretFiles}; do
+    # An array, as shellcheck fails the build on a loop over a single literal
+    # (SC2043), which is what a host with one secret would get.
+    files=(${lib.escapeShellArgs secretFiles})
+    for file in "''${files[@]}"; do
       if [ ''${#ids[@]} -eq 0 ] || ! ${config.age.ageBin} -d "''${ids[@]}" -- "$file" >/dev/null 2>&1; then
         failed+=("$file")
       fi
