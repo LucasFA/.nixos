@@ -32,6 +32,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.nix-unit.inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nix-unit.inputs.treefmt-nix.follows = "treefmt-nix";
     };
     lucasfa-nur = {
       url = "github:LucasFA/nur-packages";
@@ -45,6 +46,7 @@
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    systems.url = "github:nix-systems/default";
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
