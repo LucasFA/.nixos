@@ -50,7 +50,7 @@ in
       wl-clipboard
       gparted
       chromium
-      libreoffice-qt
+      # libreoffice-qt
     ];
 
     services.earlyoom.enable = true;

@@ -18,8 +18,8 @@ in
       nixfmt
       nixfmt-tree
 
-      distrobox
-      licensee
+      #distrobox
+      #licensee
 
       # editors
       zed-editor-fhs
@@ -28,25 +28,25 @@ in
       ghostty
       #
       # languages
-      rustup
+      #rustup
       python3
-      clang
-      elan
-      hugo
-      uv
+      #clang
+      #elan
+      #hugo
+      #uv
       # LLMs AI
       pi-coding-agent
       # opencode
 
       # octave in particular
-      octaveFull
-      ghostscript
-      inkscape
-      librsvg
+      # octaveFull
+      #ghostscript
+      #inkscape
+      #librsvg
 
       # quartz, cloudflare pages deployment of obsidian vault
-      nodejs_22
-      wrangler
+      #nodejs_22
+      #wrangler
     ];
   };
 }

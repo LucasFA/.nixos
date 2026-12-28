@@ -31,7 +31,9 @@ in
 
     programs.steam = {
       enable = true;
-      extraCompatPackages = with pkgs; [ proton-ge-bin ];
+      extraCompatPackages = with pkgs; [
+        # proton-ge-bin
+      ];
       gamescopeSession.enable = false;
       localNetworkGameTransfers.openFirewall = true;
       package = pkgs.steam.override {
@@ -81,7 +83,7 @@ in
     environment.systemPackages = with pkgs; [
       protonup-qt
       pcsx2
-      ckan
+      #ckan
     ];
   };
 }
