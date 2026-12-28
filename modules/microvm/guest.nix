@@ -330,6 +330,14 @@ in
     end
   '';
 
+  # fish turns this on for its completions. With no persistent /var/cache,
+  # mandb.service would copy every man page into RAM and index them again on
+  # each start. `man` works without it; only `man -k`/apropos needs it.
+  documentation.man.cache = {
+    enable = false;
+    generateAtRuntime = false;
+  };
+
   ################## tools ##################
   # Anything else: `nix shell nixpkgs#...` (see claudeMd).
   environment.systemPackages = [ claude ];
