@@ -246,12 +246,14 @@ in
               '';
             };
         in
-        lib.mkIf cfg.desktopNotification.enable {
-          restic-backups-nuc1.unitConfig.OnFailure = "notify-backup-failed-nuc1.service";
-          "notify-backup-failed-nuc1" = mkNotifyFailedBackupService "nuc1";
-
-          restic-backups-backblaze.unitConfig.OnFailure = "notify-backup-failed-backblaze.service";
-          "notify-backup-failed-backblaze" = mkNotifyFailedBackupService "backblaze";
-        };
+        # For every job defined above, the monthly checks included.
+        lib.mkIf cfg.desktopNotification.enable (
+          lib.mkMerge (
+            map (name: {
+              "restic-backups-${name}".unitConfig.OnFailure = "notify-backup-failed-${name}.service";
+              "notify-backup-failed-${name}" = mkNotifyFailedBackupService name;
+            }) (lib.attrNames config.services.restic.backups)
+          )
+        );
     };
 }
