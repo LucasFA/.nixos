@@ -58,6 +58,7 @@ let
     '';
   };
   toBeIgnored = [
+    ".nobackuplucasfa"
     ".direnv"
     ".claude"
   ];
