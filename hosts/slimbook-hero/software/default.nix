@@ -1,4 +1,5 @@
 {
+  inputs,
   hostRole,
   pkgs,
   lib,
@@ -26,6 +27,18 @@
   # Slimbook-specific Spanish government authentication
   programs.autofirma = {
     enable = true;
+    # EADTrust republished its root certs, so upstream's pinned hashes fail.
+    # Leave that provider out until it is fixed there:
+    # https://github.com/nix-community/autofirma-nix/issues/1313
+    truststore.package =
+      let
+        truststore = inputs.autofirma-nix.packages.${pkgs.stdenv.hostPlatform.system}.autofirma-truststore;
+      in
+      truststore.override {
+        govTrustedCerts = lib.filter (
+          cert: cert.meta.trusted.provider.cif != "B85626240"
+        ) truststore.govTrustedCerts;
+      };
     firefoxIntegration.enable = true;
   };
   programs.configuradorfnmt = {

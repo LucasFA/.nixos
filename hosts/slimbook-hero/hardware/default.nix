@@ -1,4 +1,5 @@
 {
+  inputs,
   config,
   pkgs,
   lib,
@@ -47,7 +48,10 @@
   ######################## BOOT ########################
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
-  boot.extraModulePackages = with config.boot.kernelPackages; [ qc71_slimbook_laptop ];
+  boot.extraModulePackages = with config.boot.kernelPackages; [
+    (callPackage inputs.nixpkgs-qc71 { })
+  ];
+  # qc71_laptop ];
   boot.kernelModules = [ "qc71_laptop" ];
 
   boot.loader.efi.canTouchEfiVariables = true;
