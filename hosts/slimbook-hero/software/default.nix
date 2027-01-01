@@ -15,7 +15,7 @@
     ./secureboot.nix
   ];
   lfa.hostRole = hostRole;
-  lfa.backups.personalLaptop.enable = true;
+  lfa.backups.personalLaptop.enable = false;
 
   # Coding-agent VMs: `vm` in any directory under ~ runs claude in a VM
   # with that directory shared.
@@ -23,6 +23,9 @@
     enable = true;
     instances = 4;
   };
+
+  # Disabled for now: keep everything needed to build offline
+  programs.nh.clean.enable = false;
 
   # Slimbook-specific Spanish government authentication
   programs.autofirma = {
