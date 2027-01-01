@@ -33,6 +33,9 @@
 
   boot.initrd.luks.devices."luks-cf2e118d-0c9b-4536-a99b-0096ba0b36ee" = {
     device = "/dev/disk/by-uuid/cf2e118d-0c9b-4536-a99b-0096ba0b36ee";
+    # En/decrypt in the submitting context instead of handing every request to
+    # a kernel worker: less latency on an NVMe disk with AES-NI.
+    bypassWorkqueues = true;
     crypttabExtraOpts = [
       "tpm2-device=auto"
       "tpm2-measure-pcr=yes"
